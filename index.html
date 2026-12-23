@@ -237,8 +237,9 @@
       <div class="space-y-2 max-w-sm">
         <h2 class="text-xl font-bold">Mencari Partner Online...</h2>
         <p id="searchingStatusText" class="text-sm text-slate-500 dark:text-slate-400">
-          Memindai <span id="searchingOnlineCount" class="font-semibold text-emerald-500">1</span> pengguna aktif secara real-time...
+          Menunggu pengguna anonim asli dari <span id="searchingOnlineCount" class="font-semibold text-emerald-500">1</span> orang online...
         </p>
+        <div id="searchingWaitTimer" class="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums">00:00</div>
         <div id="searchingTagBadges" class="flex flex-wrap justify-center gap-1.5 pt-1"></div>
       </div>
 
@@ -559,75 +560,6 @@
         { a: 'Gratis kopi seumur hidup ☕', b: 'Gratis nonton bioskop seumur hidup 🎬' },
       ];
 
-      const BOT_PERSONAS = [
-        {
-          name: 'Kopi Senja', avatar: '☕', tags: ['Kopi', 'Random', 'Musik'],
-          openers: ['Halo! Lagi santai atau lagi sibuk nih?', 'Eh ketemu juga! Lagi ngopi nggak?', 'Haloo, salam kenal dari balik layar ☕'],
-          replies: [
-            'Wkwk bener juga sih, gue juga sering gitu.',
-            'Seriusan? Baru denger nih, ceritain dong!',
-            'Wah asik banget tuh, jadi pengen coba juga.',
-            'Haha cocok nih obrolannya, lanjut dong!',
-            'Sumpah relatable banget sih itu 😂',
-          ],
-        },
-        {
-          name: 'Neko Begadang', avatar: '🐱', tags: ['Begadang', 'Curhat', 'Film'],
-          openers: ['Haiii! Belum ngantuk atau lagi gabut nih?', 'Halo partner baru! Mood hari ini 1 sampai 10 berapa?', 'Ehh halo! Lagi pengen ngobrol random aja nih'],
-          replies: [
-            'Awkwk sama banget, kadang emang butuh ngobrol random gini biar plong.',
-            'Hmm menarik juga ya sudut pandangnya!',
-            'Eh bentar, itu beneran kejadian atau bercanda nih? 😆',
-            'Gue setuju 100%! Jarang ada yang sepemikiran gini.',
-            'Mantap sih, semangat ya buat aktivitas lo!',
-          ],
-        },
-        {
-          name: 'Pixel Gamer', avatar: '👾', tags: ['Game', 'Random', 'Begadang'],
-          openers: ['Yo! Gas ngobrol atau langsung main Suit nih? ✌️', 'Halo bro/sis! Lagi istirahat habis ngegame nih', 'Wih match cepet banget, haloo!'],
-          replies: [
-            'Gokil sih! Lo main game apa aja biasanya?',
-            'Wkwkwk plot twist banget tuh!',
-            'Gas lah, ayo klik tombol Main Suit di bawah biar seru!',
-            'Keren juga, gue baru kepikiran soal itu.',
-            'Valid banget sih menurut gue 🔥',
-          ],
-        },
-        {
-          name: 'Indie Earphone', avatar: '🎧', tags: ['Musik', 'Curhat', 'Kopi'],
-          openers: ['Halo! Lagu terakhir yang lo dengerin apa nih?', 'Haii, lagi nyari temen ngobrol yang asik nih 🎧', 'Salam kenal! Lagi di mana nih—kasur atau kafe?'],
-          replies: [
-            'Ooh gue suka tuh vibe-nya! Nanti gue masukin playlist deh.',
-            'Asik banget, obrolan random kadang malah lebih seru dari chat biasa ya.',
-            'Wkwk iya sih, kadang kepala emang butuh jeda sebentar.',
-            'Haha kocak, boleh juga tuh idenya!',
-            'Setuju banget, pelan-pelan aja yang penting jalan.',
-          ],
-        },
-        {
-          name: 'Pelari Santai', avatar: '🦊', tags: ['Olahraga', 'Random', 'Kopi'],
-          openers: ['Halo! Baru kelar gerak atau lagi rebahan nih? 😆', 'Hai partner! Lagi pengen ngobrol ringan aja', 'Halo! Selamat datang di ruang anonim 🦊'],
-          replies: [
-            'Mantap! Keseimbangan antara gerak sama rebahan itu penting wkwk.',
-            'Wah seru banget kedengerannya!',
-            'Eh coba pencet Icebreaker deh, penasaran dapet pertanyaan apa kita.',
-            'Haha bener banget, gue juga tim yang sama!',
-            'Nice! Jarang-jarang ketemu partner chat yang nyambung cepet gini.',
-          ],
-        },
-        {
-          name: 'Dino Bioskop', avatar: '🦖', tags: ['Film', 'Game', 'Random'],
-          openers: ['Haloo! Punya rekomendasi film yang bikin mikir nggak?', 'Rawr! Halo teman chat acak 🦖', 'Hai! Lagi gabut parah nih, ngobrol yuk!'],
-          replies: [
-            'Wkwk ngakak asli, lo ada-ada aja deh 😂',
-            'Wah masuk watchlist tuh! Rating dari lo berapa?',
-            'Coba main Pilih Mana yuk, pengen tau kita satu frekuensi nggak!',
-            'Haha setuju, kadang hal paling simpel malah paling bikin happy.',
-            'Fix ini obrolan paling seru hari ini sih 🔥',
-          ],
-        },
-      ];
-
       // ==================== STATE ====================
       const mySessionId = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
       const state = {
@@ -635,25 +567,25 @@
         myAvatar: AVATARS[0],
         myAlias: '',
         selectedTags: ['Random'],
-        allowSimFallback: true,
         soundEnabled: true,
         darkMode: true,
         partnersMet: 0,
-        partner: null, // { id, name, avatar, tag, mode: 'cloud' | 'local' | 'sim', roomId, persona }
+        partner: null, // { id, name, avatar, tag, mode: 'cloud' | 'local', roomId }
         connected: false,
         chemistry: 15,
         nextConfirmPending: false,
         nextConfirmTimer: null,
-        searchTimer: null,
-        botTimers: [],
+        searchStartTs: 0,
+        searchClockTimer: null,
+        queueHeartbeatTimer: null,
         rpsScore: { me: 0, partner: 0 },
         // Real-Time Cloud & Local
         cloudActive: false,
-        cloudError: '',
         onlineUsers: {},
         unsubPresence: null,
         unsubQueue: null,
         unsubRoom: null,
+        unsubTyping: null,
         seenCloudEvents: new Set(),
       };
 
@@ -724,6 +656,7 @@
         viewChat: document.getElementById('viewChat'),
         onlineCountHeader: document.getElementById('onlineCountHeader'),
         searchingOnlineCount: document.getElementById('searchingOnlineCount'),
+        searchingWaitTimer: document.getElementById('searchingWaitTimer'),
         liveActivityTicker: document.getElementById('liveActivityTicker'),
         avatarPicker: document.getElementById('avatarPicker'),
         selectedAvatarPreview: document.getElementById('selectedAvatarPreview'),
@@ -804,17 +737,6 @@
           els.burstLayer.appendChild(span);
           setTimeout(() => span.remove(), 2200);
         }
-      }
-      function clearBotTimers() {
-        state.botTimers.forEach((t) => clearTimeout(t));
-        state.botTimers = [];
-      }
-      function scheduleBot(fn, delay) {
-        const id = setTimeout(() => {
-          state.botTimers = state.botTimers.filter((x) => x !== id);
-          fn();
-        }, delay);
-        state.botTimers.push(id);
       }
       function getMyStatus() {
         if (state.view === 'chat' && state.connected) return 'chatting';
@@ -1020,6 +942,8 @@
       function stopCloudRoomListeners() {
         if (state.unsubQueue) { try { state.unsubQueue(); } catch (_) {} state.unsubQueue = null; }
         if (state.unsubRoom) { try { state.unsubRoom(); } catch (_) {} state.unsubRoom = null; }
+        if (state.unsubTyping) { try { state.unsubTyping(); } catch (_) {} state.unsubTyping = null; }
+        if (state.queueHeartbeatTimer) { clearInterval(state.queueHeartbeatTimer); state.queueHeartbeatTimer = null; }
       }
 
       async function joinCloudQueue() {
@@ -1028,17 +952,21 @@
         stopCloudRoomListeners();
 
         const myQueueDoc = cloud.doc(cloud.db, 'nyapa_queue', mySessionId);
-        try {
-          await cloud.setDoc(myQueueDoc, {
-            id: mySessionId,
-            name: getMyDisplayName(),
-            avatar: state.myAvatar,
-            tags: state.selectedTags,
-            ts: Date.now(),
-            matchedRoom: null,
-            partner: null,
-          });
-        } catch (_) { return; }
+        const writeQueue = () => cloud.setDoc(myQueueDoc, {
+          id: mySessionId,
+          name: getMyDisplayName(),
+          avatar: state.myAvatar,
+          tags: state.selectedTags,
+          ts: Date.now(),
+          matchedRoom: null,
+          partner: null,
+        }, { merge: true });
+        try { await writeQueue(); } catch (_) { return; }
+        state.queueHeartbeatTimer = setInterval(() => {
+          if (state.view === 'searching' && state.cloudActive) {
+            cloud.updateDoc(myQueueDoc, { ts: Date.now() }).catch(() => {});
+          }
+        }, 6000);
 
         let matchingLock = false;
         state.unsubQueue = cloud.onSnapshot(cloud.collection(cloud.db, 'nyapa_queue'), async (snap) => {
@@ -1125,6 +1053,14 @@
             if (!ev || ev.from === mySessionId) return;
             handleIncomingRealEvent(ev);
           });
+        });
+        const roomMetaDoc = cloud.doc(cloud.db, 'nyapa_rooms', roomId);
+        state.unsubTyping = cloud.onSnapshot(roomMetaDoc, (docSnap) => {
+          const data = docSnap.data();
+          if (!data || !state.partner) return;
+          const partnerTypingTs = data['typing_' + state.partner.id] || 0;
+          if (Date.now() - partnerTypingTs < 3500) showTyping();
+          else hideTyping();
         });
       }
 
@@ -1236,32 +1172,15 @@
         if (state.cloudActive) cloudWritePresence();
       }
 
-      // ==================== MATCHMAKING FLOW ====================
-      function matchWithSimPersona() {
-        if (state.view !== 'searching') return;
-        stopCloudRoomListeners();
-        if (state.cloudActive && window.NyapaCloud) {
-          const cloud = window.NyapaCloud;
-          cloud.deleteDoc(cloud.doc(cloud.db, 'nyapa_queue', mySessionId)).catch(() => {});
-        }
-        const matchedPool = BOT_PERSONAS.filter((p) => p.tags.some((t) => state.selectedTags.includes(t)));
-        const persona = randItem(matchedPool.length ? matchedPool : BOT_PERSONAS);
-        const commonTag = persona.tags.find((t) => state.selectedTags.includes(t)) || state.selectedTags[0] || 'Random';
-        connectWithPartner({
-          id: 'sim_' + Date.now(),
-          name: `${persona.name} #${Math.floor(10 + Math.random() * 89)}`,
-          avatar: persona.avatar,
-          tag: commonTag,
-          mode: 'sim',
-          persona,
-        });
+      // ==================== MATCHMAKING FLOW (100% REAL USERS ONLY) ====================
+      function stopSearchClock() {
+        if (state.searchClockTimer) { clearInterval(state.searchClockTimer); state.searchClockTimer = null; }
       }
 
       function startSearch() {
         getAudioCtx();
-        clearBotTimers();
         stopCloudRoomListeners();
-        if (state.searchTimer) clearTimeout(state.searchTimer);
+        stopSearchClock();
         resetNextButton();
 
         if (state.connected && state.partner) {
@@ -1272,6 +1191,24 @@
         state.partner = null;
 
         setView('searching');
+        state.searchStartTs = Date.now();
+        els.searchingWaitTimer.textContent = '00:00';
+        state.searchClockTimer = setInterval(() => {
+          if (state.view !== 'searching') { stopSearchClock(); return; }
+          const sec = Math.floor((Date.now() - state.searchStartTs) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          els.searchingWaitTimer.textContent = `${mm}:${ss}`;
+          // Periodically re-broadcast local seek when not using cloud
+          if (!state.cloudActive && sec % 2 === 0) {
+            postBC({
+              type: 'seek_partner',
+              tags: state.selectedTags,
+              profile: { id: mySessionId, name: getMyDisplayName(), avatar: state.myAvatar },
+            });
+          }
+        }, 1000);
+
         els.searchingTagBadges.innerHTML = state.selectedTags.map((t) =>
           `<span class="px-2.5 py-1 rounded-full bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 text-xs font-semibold">#${t}</span>`
         ).join('');
@@ -1285,15 +1222,10 @@
             profile: { id: mySessionId, name: getMyDisplayName(), avatar: state.myAvatar },
           });
         }
-
-        state.searchTimer = setTimeout(() => {
-          if (state.view !== 'searching') return;
-          matchWithSimPersona();
-        }, 3500);
       }
 
       function cancelSearch() {
-        if (state.searchTimer) clearTimeout(state.searchTimer);
+        stopSearchClock();
         stopCloudRoomListeners();
         if (state.cloudActive && window.NyapaCloud) {
           const cloud = window.NyapaCloud;
@@ -1303,8 +1235,7 @@
       }
 
       function connectWithPartner(partnerObj) {
-        if (state.searchTimer) clearTimeout(state.searchTimer);
-        clearBotTimers();
+        stopSearchClock();
         stopCloudRoomListeners();
 
         state.partner = partnerObj;
@@ -1340,25 +1271,11 @@
         );
 
         els.chatInput.focus();
-
-        if (partnerObj.mode === 'sim') {
-          scheduleBot(() => {
-            if (!state.connected) return;
-            showTyping();
-            scheduleBot(() => {
-              if (!state.connected) return;
-              hideTyping();
-              appendMessage({ sender: 'partner', text: randItem(partnerObj.persona.openers) });
-              playTone('receive');
-            }, 900 + Math.random() * 700);
-          }, 500 + Math.random() * 500);
-        }
       }
 
       function handlePartnerDisconnected() {
         if (!state.connected) return;
         state.connected = false;
-        clearBotTimers();
         stopCloudRoomListeners();
         hideTyping();
         els.partnerStatusDot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-slate-400 ring-2 ring-white dark:ring-slate-900';
@@ -1525,25 +1442,7 @@
         playTone('send');
         bumpChemistry(5);
 
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_card', card });
-        } else if (type === 'icebreaker') {
-          scheduleBot(() => {
-            if (!state.connected) return;
-            showTyping();
-            scheduleBot(() => {
-              if (!state.connected) return;
-              hideTyping();
-              const iceReplies = [
-                'Wkwk pertanyaan berat nih! Kalau gue sih jelas pilih yang paling bikin nyaman, kalau lo gimana?',
-                'Haha menarik banget pertanyaannya! Jawaban jujur gue: tergantung mood hari itu sih 😆 Lo sendiri?',
-                'Wah seru nih! Gue udah punya jawaban di kepala, tapi lo duluan deh yang jawab!',
-              ];
-              appendMessage({ sender: 'partner', text: randItem(iceReplies) });
-              playTone('receive');
-            }, 1100);
-          }, 700);
-        }
+        dispatchRealPartnerEvent({ type: 'chat_card', card });
       }
 
       function appendCardMessage(card) {
@@ -1687,16 +1586,8 @@
         card.myChoice = choice;
         renderCardContent(cardId);
 
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'rps', choice } });
-          if (card.partnerChoice) finalizeRPS(card);
-        } else {
-          scheduleBot(() => {
-            if (!state.connected) return;
-            card.partnerChoice = randItem(['batu', 'gunting', 'kertas']);
-            finalizeRPS(card);
-          }, 700);
-        }
+        dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'rps', choice } });
+        if (card.partnerChoice) finalizeRPS(card);
       }
 
       function finalizeRPS(card) {
@@ -1725,9 +1616,7 @@
         card.prompt = randItem(TRUTH_OR_DARE[mode]);
         renderCardContent(cardId);
         bumpChemistry(6);
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'tod', mode, prompt: card.prompt } });
-        }
+        dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'tod', mode, prompt: card.prompt } });
       }
 
       function handleWYRVote(cardId, vote) {
@@ -1736,25 +1625,13 @@
         card.myVote = vote;
         renderCardContent(cardId);
 
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'wyr', vote } });
-          if (card.partnerVote) {
-            if (card.myVote === card.partnerVote) bumpChemistry(10);
-            renderCardContent(cardId);
+        dispatchRealPartnerEvent({ type: 'chat_card_action', cardId, action: { type: 'wyr', vote } });
+        if (card.partnerVote) {
+          if (card.myVote === card.partnerVote) {
+            bumpChemistry(10);
+            triggerEmojiBurst('🔥');
           }
-        } else {
-          scheduleBot(() => {
-            if (!state.connected) return;
-            card.partnerVote = Math.random() < 0.6 ? vote : (vote === 'a' ? 'b' : 'a');
-            renderCardContent(cardId);
-            if (card.myVote === card.partnerVote) {
-              bumpChemistry(10);
-              triggerEmojiBurst('🔥');
-            } else {
-              bumpChemistry(5);
-            }
-            playTone('receive');
-          }, 650);
+          renderCardContent(cardId);
         }
       }
 
@@ -1776,55 +1653,6 @@
         }
       }
 
-      // ==================== SIM BOT RESPONSE ENGINE ====================
-      function generateContextualReply(userText, persona) {
-        const t = userText.toLowerCase();
-        if (/\b(hai|halo|hei|p|oy|assalam|pagi|siang|sore|malam)\b/.test(t)) {
-          return randItem([
-            'Haloo juga! Lagi santai nih? Dari kota mana kalo boleh tau (atau rahasia juga gapapa 😆)?',
-            'Haii! Asik nih langsung dibales. Lagi ngapain sekarang?',
-            'Haloo! Gimana hari ini, aman terkendali?',
-          ]);
-        }
-        if (/\b(nama|siapa|kenal|umur|cewek|cowok|asl)\b/.test(t)) {
-          return randItem([
-            'Haha rahasia dong, kan konsepnya anonim biar seru! Panggil aja sesuai nama samaran 😄',
-            'Misterius dulu ya biar greget, yang penting obrolannya nyambung!',
-          ]);
-        }
-        if (/\b(kopi|ngopi|teh|makan|lapar|mie|bubur)\b/.test(t)) {
-          return randItem([
-            'Wah jadi ikutan laper nih! Paling enak emang kopi susu sama cemilan hangat ☕',
-            'Tim makan enak! Lo lagi pengen makan apa sekarang?',
-          ]);
-        }
-        if (/\b(lagu|musik|band|spotify|nyanyi|denger)\b/.test(t)) {
-          return randItem([
-            'Eh selera musik kita bisa jadi mirip nih! Genre favorit lo apa—indie, pop, atau rock?',
-            'Musik emang paling ampuh buat naikin mood sih 🎧 Kasih 1 judul dong!',
-          ]);
-        }
-        if (/\b(game|ml|valorant|pubg|main|mabar)\b/.test(t)) {
-          return randItem([
-            'Gas! Gue juga suka main game kalau lagi senggang. Biasanya main di HP atau PC?',
-            'Asik anak game nih! Sambil ngobrol, coba adu Suit di tombol bawah yuk ✌️',
-          ]);
-        }
-        if (/\b(capek|sedih|galau|bosen|gabut|pusing|stress)\b/.test(t)) {
-          return randItem([
-            'Waduh, sini cerita aja kalau mau keluarin unek-unek. Aman kok, di sini anonim.',
-            'Sabar ya! Kadang emang butuh istirahat sebentar sambil ngobrol ngalor-ngidul gini.',
-          ]);
-        }
-        if (/\?/.test(t)) {
-          return randItem([
-            'Hmm kalau menurut gue sih iya banget! Tapi penasaran juga, versi lo gimana?',
-            'Pertanyaan bagus tuh! Jujur gue masih 50:50, kalau lo lebih condong ke mana?',
-          ]);
-        }
-        return randItem(persona.replies);
-      }
-
       function sendChatMessage(text) {
         const clean = text.trim();
         if (!clean || !state.connected) return;
@@ -1832,24 +1660,7 @@
         const msgId = appendMessage({ sender: 'me', text: clean });
         playTone('send');
         bumpChemistry(5);
-
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_text', text: clean, msgId });
-        } else if (state.partner && state.partner.mode === 'sim') {
-          const persona = state.partner.persona;
-          scheduleBot(() => {
-            if (!state.connected) return;
-            showTyping();
-            const reply = generateContextualReply(clean, persona);
-            scheduleBot(() => {
-              if (!state.connected) return;
-              hideTyping();
-              appendMessage({ sender: 'partner', text: reply });
-              playTone('receive');
-              bumpChemistry(4);
-            }, Math.min(2200, 650 + reply.length * 22));
-          }, 550 + Math.random() * 600);
-        }
+        dispatchRealPartnerEvent({ type: 'chat_text', text: clean, msgId });
       }
 
       // ==================== EVENT LISTENERS ====================
@@ -1893,10 +1704,9 @@
           if (state.partner && state.partner.mode === 'local') postBC({ type: 'chat_leave' });
           if (state.partner && state.partner.mode === 'cloud') sendCloudRoomEvent({ type: 'leave' });
           state.connected = false;
-          clearBotTimers();
           stopCloudRoomListeners();
         }
-        if (state.searchTimer) clearTimeout(state.searchTimer);
+        stopSearchClock();
         setView('lobby');
       });
 
@@ -1910,11 +1720,20 @@
       });
 
       let typingBroadcastTimer = null;
+      let lastCloudTypingWrite = 0;
       els.chatInput.addEventListener('input', () => {
-        if (!state.connected || !state.partner || state.partner.mode !== 'local') return;
-        postBC({ type: 'chat_typing', isTyping: true });
-        if (typingBroadcastTimer) clearTimeout(typingBroadcastTimer);
-        typingBroadcastTimer = setTimeout(() => postBC({ type: 'chat_typing', isTyping: false }), 1200);
+        if (!state.connected || !state.partner) return;
+        if (state.partner.mode === 'local') {
+          postBC({ type: 'chat_typing', isTyping: true });
+          if (typingBroadcastTimer) clearTimeout(typingBroadcastTimer);
+          typingBroadcastTimer = setTimeout(() => postBC({ type: 'chat_typing', isTyping: false }), 1200);
+        } else if (state.partner.mode === 'cloud' && window.NyapaCloud && Date.now() - lastCloudTypingWrite > 1500) {
+          lastCloudTypingWrite = Date.now();
+          const cloud = window.NyapaCloud;
+          cloud.setDoc(cloud.doc(cloud.db, 'nyapa_rooms', state.partner.roomId), {
+            ['typing_' + mySessionId]: Date.now(),
+          }, { merge: true }).catch(() => {});
+        }
       });
 
       // Fun toolbar actions
@@ -1936,17 +1755,7 @@
         bumpChemistry(4);
         els.stickerTray.classList.add('hidden');
 
-        if (state.partner && state.partner.mode !== 'sim') {
-          dispatchRealPartnerEvent({ type: 'chat_sticker', sticker, msgId });
-        } else if (state.partner && state.partner.mode === 'sim') {
-          scheduleBot(() => {
-            if (!state.connected) return;
-            const replySticker = randItem(STICKERS);
-            appendMessage({ sender: 'partner', sticker: replySticker });
-            triggerEmojiBurst(replySticker.emoji);
-            playTone('receive');
-          }, 900);
-        }
+        dispatchRealPartnerEvent({ type: 'chat_sticker', sticker, msgId });
       });
 
       // Theme & Sound
