@@ -2,7 +2,7 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -51,7 +51,17 @@
   </script>
   <style>
     :root { --app-height: 100dvh; }
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      touch-action: manipulation;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+      -webkit-user-drag: none;
+    }
     html, body {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       margin: 0;
@@ -64,6 +74,13 @@
       overflow: hidden;
       overscroll-behavior: none;
       -webkit-text-size-adjust: 100%;
+    }
+    input, textarea {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
     }
     .app-shell {
       height: 100%;
@@ -251,7 +268,7 @@
     </section>
 
     <!-- ==================== VIEW 3: ACTIVE CHAT ==================== -->
-    <section id="viewChat" class="hidden flex-1 flex flex-col min-h-0">
+    <section id="viewChat" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
       <!-- Partner Info Sub-Header -->
       <div class="shrink-0 px-3 sm:px-5 py-2.5 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/90 dark:bg-slate-900/60 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -287,7 +304,7 @@
       </div>
 
       <!-- Messages Stream -->
-      <div id="chatMessages" class="flex-1 overflow-y-auto chat-scroll px-3 sm:px-5 py-4 space-y-3"></div>
+      <div id="chatMessages" class="flex-1 min-h-0 overflow-y-auto chat-scroll px-3 sm:px-5 pt-8 pb-4 space-y-3"></div>
 
       <!-- Typing Indicator Row -->
       <div id="typingRow" class="hidden shrink-0 px-4 pb-1.5">
@@ -352,7 +369,7 @@
 
   <!-- ==================== MODAL: ONLINE STATS (100% REAL-TIME) ==================== -->
   <div id="modalOnline" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center safe-modal-pad">
-    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 animate-pop-in">
+    <div class="w-full max-w-sm max-h-[85dvh] overflow-y-auto chat-scroll rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 animate-pop-in">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -391,7 +408,7 @@
 
   <!-- ==================== MODAL: INFO & PINTASAN ==================== -->
   <div id="modalInfo" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center safe-modal-pad">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 animate-pop-in">
+    <div class="w-full max-w-md max-h-[85dvh] overflow-y-auto chat-scroll rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 animate-pop-in">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i>
@@ -1359,7 +1376,7 @@
 
         wrap.innerHTML = `
           <div class="relative max-w-[82%] sm:max-w-[72%]">
-            <div class="msg-bubble px-3.5 py-2.5 cursor-pointer select-text ${bubbleClass}" title="Klik untuk reaksi">
+            <div class="msg-bubble px-3.5 py-2.5 cursor-pointer select-none ${bubbleClass}" title="Klik untuk reaksi">
               ${bubbleContent}
             </div>
             <div class="reaction-picker hidden absolute ${isMe ? 'right-0' : 'left-0'} -top-9 z-20 flex items-center gap-1 px-2 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg">
@@ -1426,8 +1443,24 @@
       // ==================== INTERACTIVE CARDS ====================
       const cardStore = new Map();
 
+      function closeAllOpenGameCards() {
+        els.chatMessages.querySelectorAll('[data-card-id]').forEach((el) => {
+          const cid = el.dataset.cardId;
+          cardStore.delete(cid);
+          el.remove();
+        });
+      }
+
+      function closeCardById(cardId) {
+        const el = els.chatMessages.querySelector(`[data-card-id="${cardId}"]`);
+        if (el) el.remove();
+        cardStore.delete(cardId);
+      }
+
       function sendInteractiveCard(type) {
         if (!state.connected) { showToast('Cari partner dulu yuk!', 'rose'); return; }
+        els.stickerTray.classList.add('hidden');
+        closeAllOpenGameCards();
         const cardId = 'c_' + Math.random().toString(36).slice(2, 9);
         let card = null;
         if (type === 'icebreaker') card = { id: cardId, type: 'icebreaker', question: randItem(ICEBREAKERS) };
@@ -1446,6 +1479,7 @@
       }
 
       function appendCardMessage(card) {
+        closeAllOpenGameCards();
         cardStore.set(card.id, card);
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-center animate-pop-in';
@@ -1460,11 +1494,16 @@
         const wrap = els.chatMessages.querySelector(`[data-card-id="${cardId}"]`);
         if (!card || !wrap) return;
 
+        const closeBtnHtml = `<button type="button" data-close-card="${card.id}" class="close-card-btn w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer" title="Tutup">✕</button>`;
+
         if (card.type === 'icebreaker') {
           wrap.innerHTML = `
             <div class="w-full max-w-sm rounded-2xl p-4 bg-gradient-to-br from-violet-600/15 via-fuchsia-500/10 to-cyan-500/15 border border-violet-400/30 dark:border-violet-500/30 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300 flex items-center gap-1.5">
-                <span>🎲</span> Icebreaker Acak
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300 flex items-center gap-1.5">
+                  <span>🎲</span> Icebreaker Acak
+                </div>
+                ${closeBtnHtml}
               </div>
               <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">${escapeHtml(card.question)}</p>
             </div>
@@ -1501,9 +1540,12 @@
 
           wrap.innerHTML = `
             <div class="w-full max-w-sm rounded-2xl p-4 bg-cyan-50/90 dark:bg-cyan-500/10 border border-cyan-300/60 dark:border-cyan-500/30 space-y-3">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">✌️ Adu Suit</span>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">${done ? 'Selesai' : card.myChoice ? 'Menunggu partner...' : 'Pilih jagoanmu!'}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${done ? 'Selesai' : card.myChoice ? 'Menunggu partner...' : 'Pilih jagoanmu!'}</span>
+                  ${closeBtnHtml}
+                </div>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 ${opts.map((o) => `
@@ -1526,7 +1568,10 @@
         } else if (card.type === 'tod') {
           wrap.innerHTML = `
             <div class="w-full max-w-sm rounded-2xl p-4 bg-rose-50/90 dark:bg-rose-500/10 border border-rose-300/60 dark:border-rose-500/30 space-y-3">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">🔥 Truth or Dare</div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">🔥 Truth or Dare</div>
+                ${closeBtnHtml}
+              </div>
               ${card.prompt ? `
                 <div class="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-rose-200 dark:border-rose-500/20 text-sm font-medium">
                   <span class="inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500 text-white mr-1.5">${card.mode === 'truth' ? 'TRUTH' : 'DARE'}</span>
@@ -1548,9 +1593,12 @@
           const same = done && card.myVote === card.partnerVote;
           wrap.innerHTML = `
             <div class="w-full max-w-sm rounded-2xl p-4 bg-amber-50/90 dark:bg-amber-500/10 border border-amber-300/60 dark:border-amber-500/30 space-y-2.5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">⚖️ Pilih Mana?</span>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">${done ? (same ? 'Cocok! 🔥' : 'Beda selera 😆') : 'Pilih salah satu'}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">${done ? (same ? 'Cocok! 🔥' : 'Beda selera 😆') : 'Pilih salah satu'}</span>
+                  ${closeBtnHtml}
+                </div>
               </div>
               <div class="space-y-2">
                 ${['a', 'b'].map((optKey) => {
@@ -1577,6 +1625,11 @@
           wrap.querySelectorAll('.wyr-btn').forEach((btn) => {
             btn.addEventListener('click', () => handleWYRVote(cardId, btn.dataset.wyr));
           });
+        }
+
+        const closeBtn = wrap.querySelector('.close-card-btn');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => closeCardById(cardId));
         }
       }
 
@@ -1836,7 +1889,42 @@
         window.visualViewport.addEventListener('scroll', syncViewportHeight);
       }
       els.chatInput.addEventListener('focus', () => {
+        els.stickerTray.classList.add('hidden');
         setTimeout(() => { syncViewportHeight(); scrollChatBottom(); }, 250);
+      });
+      els.chatMessages.addEventListener('click', () => {
+        els.stickerTray.classList.add('hidden');
+      });
+
+      // ==================== ANTI-ZOOM GUARDS (MOBILE & DESKTOP) ====================
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      let lastTouchEndTs = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEndTs <= 300) {
+          const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+          if (tag !== 'input' && tag !== 'textarea') e.preventDefault();
+        }
+        lastTouchEndTs = now;
+      }, { passive: false });
+      document.addEventListener('wheel', (e) => {
+        if (e.ctrlKey) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault();
+      });
+      document.addEventListener('selectstart', (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
+      });
+      document.addEventListener('contextmenu', (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
       });
 
       // ==================== INIT ====================
